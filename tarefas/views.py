@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
-from .forms import TarefaForm
-from .models import TarefaModel
+from django.db import transaction
+from .forms import TarefaForm, CategoriaForm
+from .models import TarefaModel, CategoriaModel
 from django.http import HttpRequest
 
 def tarefas_home(request):
@@ -13,15 +14,27 @@ def tarefas_home(request):
 def adicionar(request:HttpRequest):#fazendo o tratamento dos dados para o db
     if request.method == "POST":
         formulario = TarefaForm(request.POST)
+        categoria = CategoriaForm(request.POST, prefix="categoria")
 
-        if formulario.is_valid(): #valida os dados do formulario enviando para o db e redirecionando para a pagina inicial
-            formulario.save()
+        formulario_valido = formulario.is_valid() #deixei tudo validado de uma vez pra facilitar a vida
+        categoria_valida = categoria.is_valid()
+
+        if formulario_valido and categoria_valida:
+            with transaction.atomic():
+                categoria_salva = categoria.save()
+                tarefa = formulario.save(commit=False)
+                tarefa.categoria = categoria_salva
+                tarefa.save()
+                #tudo isso para salvar a categoria junto com a tarefa
             return(redirect('tarefas:home'))
+    else:
+        formulario = TarefaForm()
+        categoria = CategoriaForm(prefix="categoria")
 
-    contexto = {
-        'form': TarefaForm
-    }
-    return render(request, 'tarefas/adicionar.html', contexto)
+    return render(request, "tarefas/adicionar.html", {
+        "form": formulario,
+        "cat": categoria,
+    })
 
 
 def remover(request:HttpRequest, id):
