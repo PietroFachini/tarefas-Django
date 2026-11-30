@@ -1,32 +1,75 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="pt-br">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Tarefas</title>
+    <title>Minhas tarefas</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
 </head>
-<body>
-    <h1>Bem-vindo {{nome}}, aqui estão suas tarefas!</h1>
-    <table>
-        <thead>
-            <th>Nome:</th>
-            <th>Descrição:</th>
-            <th>Situação:</th>
-            <th>Data:</th>
-            <tbody>
-                {% for tarefa in tarefas%}
-                <tr>
-                    <td>{{tarefa.nome}}</td>
-                    <td>{{tarefa.descricao}}</td>
-                    <td>{{tarefa.concluida}}</td>
-                    <td>{{tarefa.data_criacao}}</td>
-                    <td><a href="{% url 'tarefas:remover' tarefa.id %}">Remover</a></td>
-                    <td><a href="{% url 'tarefas:editar' tarefa.id %}">Editar</a></td>
-                </tr>
-                {%endfor%}
-            </tbody>
-        </thead>
-    </table>
-    <a href="{% url 'tarefas:adicionar' %}">Adicionar tarefas</a>
+<body class="bg-body-tertiary">
+    <header class="bg-primary text-white">
+        <div class="container py-5">
+            <div class="d-flex flex-column flex-sm-row align-items-sm-center justify-content-between gap-3">
+                <div>
+                    <p class="text-white-50 mb-2">ORGANIZAÇÃO PESSOAL</p>
+                    <h1 class="display-6 fw-bold mb-2">Olá, {{ nome }}!</h1>
+                    <p class="lead mb-0">Aqui estão suas tarefas.</p>
+                </div>
+                <a class="btn btn-light btn-lg text-primary fw-semibold" href="{% url 'tarefas:adicionar' %}">
+                    Adicionar tarefa
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main class="container py-5">
+        <section class="card border-0 shadow-sm" aria-labelledby="lista-tarefas">
+            <div class="card-body p-0">
+                <div class="p-4 border-bottom">
+                    <h2 class="h4 mb-1" id="lista-tarefas">Sua lista</h2>
+                    <p class="text-body-secondary mb-0">Acompanhe e atualize suas tarefas.</p>
+                </div>
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle mb-0">
+                        <thead class="table-light">
+                            <tr>
+                                <th scope="col">Tarefa</th>
+                                <th scope="col">Descrição</th>
+                                <th scope="col">Situação</th>
+                                <th scope="col">Criada em</th>
+                                <th scope="col"><span class="visually-hidden">Ações</span></th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            {% for tarefa in tarefas %}
+                            <tr>
+                                <td class="fw-semibold">{{ tarefa.nome }}</td>
+                                <td>{{ tarefa.descricao }}</td>
+                                <td>
+                                    {% if tarefa.concluida %}
+                                    <span class="badge text-bg-success">Concluída</span>
+                                    {% else %}
+                                    <span class="badge text-bg-warning">Pendente</span>
+                                    {% endif %}
+                                </td>
+                                <td class="text-body-secondary">{{ tarefa.data_criacao|date:"d/m/Y H:i" }}</td>
+                                <td class="text-nowrap text-end">
+                                    <a class="btn btn-sm btn-outline-primary" href="{% url 'tarefas:editar' tarefa.id %}">Editar</a>
+                                    <a class="btn btn-sm btn-outline-danger" href="{% url 'tarefas:remover' tarefa.id %}">Remover</a>
+                                </td>
+                            </tr>
+                            {% empty %}
+                            <tr>
+                                <td colspan="5" class="py-5 text-center text-body-secondary">
+                                    Você ainda não tem tarefas. Adicione uma para começar.
+                                </td>
+                            </tr>
+                            {% endfor %}
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    </main>
 </body>
 </html>
